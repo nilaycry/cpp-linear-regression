@@ -20,32 +20,37 @@ void Normalizer::fit(const std::vector<double>& x) {
         throw std::runtime_error("Cannot fit without data");
     }
 
-    // first comupute the mean    
+    // Step 1: Compute the mean of the input data
     for (size_t i = 0; i < x.size(); i++) {
         mean_ += x[i];
     }
     mean_ = mean_ / static_cast<double>(x.size());
-    // compute the standard deviation
+    
+    // Step 2: Compute the variance (sum of squared differences from the mean)
     for (size_t i = 0; i < x.size(); i++) {
         std_ += std::pow(x[i] - mean_, 2);
     }
 
+    // Complete variance calculation by dividing by N
     std_ = std_ / static_cast<double>(x.size());
+    
+    // Step 3: Standard deviation is the square root of variance
     std_ = std::sqrt(std_);
 
 }
 
 std::vector<double> Normalizer::transform(const std::vector<double>& x) const{
 
-    // edge case
+    // Prevent division by zero if all data points are identical
     if (std_ == 0.0) {
         throw std::runtime_error("Standard Deviation is 0!");
     }
 
-    // create the output vector, and allocate the memory
+    // Initialize the output vector with the same size as input
     std::vector<double> norm;
     norm.resize(x.size());
 
+    // Apply Z-score formula: (x - mean) / std to each element
     for (size_t i = 0; i < x.size(); i++) {
         norm[i] = (x[i] - mean_) / std_;
     }
@@ -54,5 +59,6 @@ std::vector<double> Normalizer::transform(const std::vector<double>& x) const{
 }
 
 double Normalizer::transformSingle(double x) const{
+    // Apply Z-score formula to a single element
     return (x - mean_) / std_;
 }

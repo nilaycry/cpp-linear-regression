@@ -14,11 +14,12 @@ LinearRegression::LinearRegression(int numFeatures){
 double LinearRegression::predict(const std::vector<double>& x) const{
 
     double prediction = 0.0;
-    // compute the dot product with the input vector    
+    // Compute the dot product between input features and weights
     for (size_t i = 0; i < x.size(); i++) {
         prediction += x[i] * weights_[i];
     }
 
+    // Add the bias term to complete linear equation: y = w*x + b
     prediction += bias_;
     return prediction;
 }
@@ -27,18 +28,18 @@ double LinearRegression::computeLoss(const std::vector<std::vector<double>>& x,
                                     const std::vector<double>& y) const{                                       
     
     
-    // input validation                                        
+    // Ensure features and labels have the same size                                        
     if (x.size() != y.size()) {
         throw std::runtime_error("Invalid input dimenstions");
     }
     
     double loss = 0.0;
     size_t size = x.size();
-    // computation for the inner sum
+    // Accumulate the squared differences between true and predicted values
     for (size_t i = 0; i < size; i++) {
         loss += std::pow(y[i] - predict(x[i]), 2);  
     }
-    // dividing by input length
+    // Calculate Mean Squared Error (MSE) by averaging across all samples
     loss = loss / static_cast<double>(size);
     return loss;
 }
@@ -49,34 +50,68 @@ void LinearRegression::train(const std::vector<std::vector<double>>& x, const st
     if (x.size() != y.size()) {
         throw std::runtime_error("Invalid input dimenstions");
     }
-    // run the training for the number of epochs specefied 
+    // Run the training loop for the specified number of epochs 
     for (int epoch = 0; epoch < epochs; epoch++) {
-        // initialising the PDs to 0
+        // Initialize the gradients for weights and bias to 0
         std::vector<double> grad_w(weights_.size(), 0.0);
         double grad_b = 0.0;
 
-        // first loop through all the training examples
+        // Loop through all training examples to compute the gradients
         for (size_t i = 0; i < x.size(); i++) {
-            // get the error for this run
+            // Calculate the residual (error) for the current prediction
             double error = y[i] - predict(x[i]);
-            // update all the weights for every input feature 
+            
+            // Accumulate the gradients for each weight based on error and input
             for (size_t j = 0; j < weights_.size(); j++) {
                 grad_w[j] += x[i][j] * error;                
             }
-            // update bias for every input feature
+            // Accumulate the gradient for the bias
             grad_b += error;
         }
 
-        // update weights vector now that the grad_w vectors has been updated
+        // Apply gradient descent step for weights (average gradient across examples)
         for (size_t j = 0; j < weights_.size(); j++) {
             weights_[j] += lr * grad_w[j] / static_cast<double>(x.size());
         }
-        // update the bias 
+        // Apply gradient descent step for bias
         bias_ += lr * grad_b / static_cast<double>(x.size());
 
         std::cout << "Epoch: " << epoch << "    Loss: " << computeLoss(x, y) << std::endl;
     }
     
+}
+
+double LinearRegression::computeR2(const std::vector<std::vector<double>>& x, 
+                 const std::vector<double>& y) const{
+    
+    // Ensure features and labels have the same size
+    if (x.size() != y.size()) {
+        throw std::runtime_error("Invalid input dimenstions");
+    }
+    double r_square = 1.0;
+
+    double ss_total = 0.0; // Total sum of squares
+    double ss_res = 0.0;   // Residual sum of squares
+    double mean = 0.0;
+    
+    // Step 1: Compute the mean of the actual target values
+    for (size_t i = 0; i < x.size(); i++) {
+        mean += y[i];
+    }
+    mean = mean / static_cast<double>(y.size());
+
+    // Step 2: Compute residual and total sum of squares
+    for (size_t i = 0; i < x.size(); i++) {
+        // Squared difference between actual and predicted (unexplained variance)
+        ss_res += std::pow(y[i] - predict(x[i]), 2);
+        // Squared difference between actual and mean (total variance)
+        ss_total += std::pow(y[i] - mean, 2);
+    }
+
+    // Step 3: Compute R-squared score
+    r_square -= ss_res / ss_total;
+    return r_square;
+
 }
 
 std::vector<double> LinearRegression::getWeights() const{
