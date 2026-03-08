@@ -131,3 +131,8 @@ Matrix Matrix::multiply(const Matrix& other) const {
     
     return result;    
 }
+
+Matrix Matrix::inverse() const {
+    // TODO: We will implement the math for matrix inversion here!
+    throw std::runtime_error("Inverse not yet implemented!");
+}

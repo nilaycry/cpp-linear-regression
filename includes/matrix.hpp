@@ -73,4 +73,5 @@ class Matrix {
      */
     Matrix multiply(const Matrix& other) const;
     
+    Matrix inverse() const;
 };
