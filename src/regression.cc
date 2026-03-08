@@ -2,62 +2,87 @@
 #include <stdexcept>
 #include <iostream>
 
-LinearRegression::LinearRegression(): weight(0.0), bias(0.0) {}
-
-double LinearRegression::predict(double x) const{
-    return x * weight + bias;
+LinearRegression::LinearRegression(int numFeatures){
+    // input validation
+    if (numFeatures <= 0) {
+        throw std::runtime_error("Invalid number of features");
+    }
+    
+    weights_.resize(numFeatures);    
 }
 
-double LinearRegression::computeLoss(const std::vector<double>& x, 
+double LinearRegression::predict(const std::vector<double>& x) const{
+
+    double prediction = 0.0;
+    // compute the dot product with the input vector    
+    for (size_t i = 0; i < x.size(); i++) {
+        prediction += x[i] * weights_[i];
+    }
+
+    prediction += bias_;
+    return prediction;
+}
+
+double LinearRegression::computeLoss(const std::vector<std::vector<double>>& x, 
                                     const std::vector<double>& y) const{                                       
     
-    double loss = 0.0;
-
+    
+    // input validation                                        
     if (x.size() != y.size()) {
         throw std::runtime_error("Invalid input dimenstions");
     }
-
-    for (size_t i = 0; i < x.size(); i++) {
-        loss += std::pow(y[i] - predict(x[i]), 2);
+    
+    double loss = 0.0;
+    size_t size = x.size();
+    // computation for the inner sum
+    for (size_t i = 0; i < size; i++) {
+        loss += std::pow(y[i] - predict(x[i]), 2);  
     }
-
-    loss = loss / static_cast<double>(x.size());
+    // dividing by input length
+    loss = loss / static_cast<double>(size);
     return loss;
 }
 
-void LinearRegression::train(const std::vector<double>& x, const std::vector<double>& y, 
+void LinearRegression::train(const std::vector<std::vector<double>>& x, const std::vector<double>& y, 
                              double lr, int epochs) {
                                 
     if (x.size() != y.size()) {
         throw std::runtime_error("Invalid input dimenstions");
     }
-    
-    for (int i = 0; i < epochs; i++) {
+    // run the training for the number of epochs specefied 
+    for (int epoch = 0; epoch < epochs; epoch++) {
         // initialising the PDs to 0
-        double grad_w = 0.0;
+        std::vector<double> grad_w(weights_.size(), 0.0);
         double grad_b = 0.0;
-        // calculate the values for the PD of w and b 
-        for (size_t j = 0; j < x.size(); j++) {
-            grad_w += x[j] * (y[j] - predict(x[j]));
-            grad_b += y[j] - predict(x[j]);
+
+        // first loop through all the training examples
+        for (size_t i = 0; i < x.size(); i++) {
+            // get the error for this run
+            double error = y[i] - predict(x[i]);
+            // update all the weights for every input feature 
+            for (size_t j = 0; j < weights_.size(); j++) {
+                grad_w[j] += x[i][j] * error;                
+            }
+            // update bias for every input feature
+            grad_b += error;
         }
 
-        grad_b = grad_b / static_cast<double>(x.size());
-        grad_w = grad_w / static_cast<double>(x.size());
+        // update weights vector now that the grad_w vectors has been updated
+        for (size_t j = 0; j < weights_.size(); j++) {
+            weights_[j] += lr * grad_w[j] / static_cast<double>(x.size());
+        }
+        // update the bias 
+        bias_ += lr * grad_b / static_cast<double>(x.size());
 
-        // updating the weight vector
-        weight += lr * grad_w;
-        bias += lr * grad_b;
-        //printing the Epoch and error
-        std::cout << "Epoch: " << i << "    Loss: " << computeLoss(x, y) << std::endl;
+        std::cout << "Epoch: " << epoch << "    Loss: " << computeLoss(x, y) << std::endl;
     }
     
 }
 
-double LinearRegression::getWeight() const{
-    return weight;
+std::vector<double> LinearRegression::getWeights() const{
+    return weights_;
 } 
 
 double LinearRegression::getBias() const{
-    return bias;
+    return bias_;
 }
