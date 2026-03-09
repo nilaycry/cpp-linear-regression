@@ -1,0 +1,1 @@
+[{"name":"clangd","command":"clangd","args":["--header-insertion=never"]}]

@@ -100,6 +100,8 @@ int main(void) {
     // instantiate and train the linear regression model
     // argument '2' tells the model there are two input features
     LinearRegression model(2);
+    LinearRegression analytical_model(2);
+
 
     // train with the normalized training data, a learning rate, and
     // a fixed number of iterations for gradient descent.
@@ -108,22 +110,22 @@ int main(void) {
     std::cout << "Initial loss: " << model.computeLoss(x_train_norm, y_train) << std::endl;
     model.train(x_train_norm, y_train, 0.01, 1000);
 
+    std::cout << "Initial prediction analytical: " << analytical_model.predict(x_train_norm[0]) << std::endl;
+    std::cout << "First y_train analytrical: " << y_train[0] << std::endl;
+    std::cout << "Initial loss analytical: " << analytical_model.computeLoss(x_train_norm, y_train) << std::endl;
+    analytical_model.trainAnalytical(x_train_norm, y_train);
+
     // evaluate performance on unseen test set
     double test_loss = model.computeLoss(x_test_norm, y_test);
     std::cout << "Test Loss: " << test_loss << std::endl;
-
+    double test_loss_anl = analytical_model.computeLoss(x_test_norm, y_test);
+    std::cout << "Test Loss Analytical: " << test_loss_anl << std::endl;
 
     // inspect learned parameters
     std::vector<double> weights = model.getWeights();
     std::cout << "Weight 1: " << weights[0] << std::endl;
     std::cout << "Weight 2: " << weights[1] << std::endl;
     std::cout << "Bias: " << model.getBias() << std::endl;
-
-    // make and print a few sample predictions versus actual targets
-    for (int i = 0; i < 5 && i < (int)x_test_norm.size(); i++) {
-        double pred = model.predict(x_test_norm[i]);
-        std::cout << "Predicted: " << pred << "  Actual: " << y_test[i] << std::endl;
-    }
 
     double r2 = model.computeR2(x_test_norm, y_test);
     std::cout << "R-squared: " << r2 << std::endl;
